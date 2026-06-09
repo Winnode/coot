@@ -1,0 +1,34 @@
+# COOT Helm values (Milestone 3 preview skeleton).
+# Full templates land in M3; this declares the intended, reviewable shape.
+
+exporter:
+  enabled: true
+  image:
+    repository: ghcr.io/winnode/coot-exporter
+    tag: "0.1.0"
+  interval: 15
+  port: 9573
+  canton:
+    metricsUrl: "http://canton-participant:10013/metrics"
+    ledgerApi: "canton-participant:5001"
+    pg:
+      host: "canton-postgres"
+      port: 5432
+      db: "participant"
+      # Provide via existing secret; never inline credentials.
+      existingSecret: "coot-pg-readonly"
+
+prometheus:
+  # Reuse an existing cluster Prometheus, or let a subchart manage one.
+  useExisting: true
+  ruleSelectorLabel: "coot"
+
+grafana:
+  useExisting: true
+  dashboards:
+    # Provisioned from the same JSON used by the Compose stack.
+    configmap: "coot-dashboards"
+
+alerting:
+  alertmanager:
+    useExisting: true

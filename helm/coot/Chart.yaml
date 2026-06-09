@@ -1,0 +1,16 @@
+apiVersion: v2
+name: coot
+description: Canton Validator Operations & Observability Toolkit (Helm packaging — M3 preview)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - canton
+  - observability
+  - validator
+  - operations
+home: https://github.com/winnode/coot
+sources:
+  - https://github.com/winnode/coot
+maintainers:
+  - name: WinNode

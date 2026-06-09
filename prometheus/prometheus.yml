@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # COOT derived-metrics exporter (ledger lag, DB growth, reachability)
+  - job_name: coot-canton-exporter
+    static_configs:
+      - targets: ["canton-exporter:9573"]
+
+  # The Canton node's own Prometheus metrics endpoint, if enabled.
+  # Replace the target with your node's metrics host:port.
+  - job_name: canton-node
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:10013"]
+        labels:
+          node_role: participant

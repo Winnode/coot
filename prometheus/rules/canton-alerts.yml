@@ -1,0 +1,51 @@
+groups:
+  - name: coot-canton-node
+    rules:
+      # --- Reachability -------------------------------------------------
+      - alert: CantonNodeMetricsUnreachable
+        expr: coot_node_metrics_reachable == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Canton node metrics endpoint unreachable"
+          description: >
+            COOT cannot reach the Canton node's metrics endpoint for 2m.
+            The node process may be down, or metrics are not exposed.
+            Rationale: loss of metrics is itself an incident signal.
+
+      - alert: CantonLedgerApiUnreachable
+        expr: coot_ledger_api_reachable == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Participant Ledger API unreachable"
+          description: >
+            The participant Ledger API TCP endpoint has been unreachable for 2m.
+            dApps and the wallet backend cannot submit or read transactions.
+
+      # --- Storage pressure --------------------------------------------
+      - alert: ParticipantDbGrowthHigh
+        expr: coot_participant_db_growth_bytes_per_min > 50 * 1024 * 1024
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Participant DB growing faster than 50 MB/min"
+          description: >
+            Sustained high DB growth over 30m. Rationale: unchecked growth is the
+            most common cause of disk-exhaustion outages on Canton participants;
+            check pruning is running and disk headroom is sufficient.
+
+      # --- Exporter health ---------------------------------------------
+      - alert: CootExporterStalled
+        expr: coot_exporter_scrape_duration_seconds == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "COOT exporter has not completed a scrape cycle"
+          description: >
+            The exporter has not recorded a scrape duration for 5m; it may be
+            stalled. Operational visibility is degraded.
